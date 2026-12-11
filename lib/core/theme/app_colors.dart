@@ -1,27 +1,68 @@
 import 'package:flutter/material.dart';
 
-/// Centralized color palette for the entire portfolio.
-/// Cyberpunk dark theme with neon accents.
-abstract final class AppColors {
-  // ── Backgrounds ──────────────────────────────────────
-  static const Color background = Color(0xFF0D0D0D);
-  static const Color surface = Color(0xFF1A1A2E);
-  static const Color cardBg = Color(0xFF16213E);
+/// Colour tokens for one theme. Widgets read these through
+/// `Theme.of(context).colorScheme` (see [AppTheme]); this class is only the
+/// source of the values.
+@immutable
+final class AppPalette {
+  final Brightness brightness;
 
-  // ── Neon Accents ─────────────────────────────────────
-  static const Color cyberpunkPink = Color(0xFFFF007F);
-  static const Color electricBlue = Color(0xFF00FFFF);
+  /// Page background.
+  final Color background;
 
-  // ── Neutrals ─────────────────────────────────────────
-  static const Color white = Color(0xFFF0F0F0);
-  static const Color grey = Color(0xFF8892B0);
+  /// Cards and tinted sections.
+  final Color surface;
 
-  // ── Gradients (reusable) ─────────────────────────────
-  static const LinearGradient neonGradient = LinearGradient(
-    colors: [cyberpunkPink, electricBlue],
+  /// Chips and elements sitting on [surface].
+  final Color surfaceRaised;
+
+  /// Hairline borders and dividers.
+  final Color border;
+
+  /// Borders of outlined buttons and inputs.
+  final Color borderStrong;
+
+  final Color text;
+  final Color textMuted;
+  final Color accent;
+  final Color onAccent;
+
+  const AppPalette._({
+    required this.brightness,
+    required this.background,
+    required this.surface,
+    required this.surfaceRaised,
+    required this.border,
+    required this.borderStrong,
+    required this.text,
+    required this.textMuted,
+    required this.accent,
+    required this.onAccent,
+  });
+
+  static const AppPalette light = AppPalette._(
+    brightness: Brightness.light,
+    background: Color(0xFFFFFFFF),
+    surface: Color(0xFFF8FAFC),
+    surfaceRaised: Color(0xFFF1F5F9),
+    border: Color(0xFFE2E8F0),
+    borderStrong: Color(0xFFCBD5E1),
+    text: Color(0xFF0F172A),
+    textMuted: Color(0xFF475569),
+    accent: Color(0xFF2563EB),
+    onAccent: Color(0xFFFFFFFF),
   );
 
-  static const LinearGradient pinkGradient = LinearGradient(
-    colors: [cyberpunkPink, Color(0xFFBF0060)],
+  static const AppPalette dark = AppPalette._(
+    brightness: Brightness.dark,
+    background: Color(0xFF0B0F14),
+    surface: Color(0xFF111821),
+    surfaceRaised: Color(0xFF18212D),
+    border: Color(0xFF1F2937),
+    borderStrong: Color(0xFF334155),
+    text: Color(0xFFE6EDF3),
+    textMuted: Color(0xFF94A3B8),
+    accent: Color(0xFF60A5FA),
+    onAccent: Color(0xFF0B0F14),
   );
 }

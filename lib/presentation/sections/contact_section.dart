@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-import '../../core/theme/app_colors.dart';
 import '../../core/utils/url_helper.dart';
 import '../../data/portfolio_data.dart';
 import '../widgets/animated_entrance.dart';
-import '../widgets/hover_scale_button.dart';
-import '../widgets/section_title.dart';
 import '../widgets/section_wrapper.dart';
 
 class ContactSection extends StatelessWidget {
@@ -14,80 +11,57 @@ class ContactSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = MediaQuery.of(context).size.width < 768;
+    final links = PortfolioData.contactLinks;
 
     return SectionWrapper(
+      eyebrow: 'Contact',
+      title: PortfolioData.contactTitle,
+      intro: PortfolioData.contactIntro,
       child: AnimatedEntrance(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionTitle(number: '04.', title: "Let's Connect"),
-            Text(
-              PortfolioData.contactHeadline,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
-                fontSize: 16,
-                color: AppColors.grey,
-                height: 1.8,
-              ),
-            ),
-            const SizedBox(height: 40),
-
-            // ── Social buttons (from data) ───────────────
             Wrap(
-              spacing: 20,
-              runSpacing: 20,
-              alignment: WrapAlignment.center,
-              children: PortfolioData.socialLinks
-                  .map((link) => _ContactButton(
-                        icon: link.icon,
-                        label: link.label,
-                        url: link.url,
-                        color: link.color,
-                      ))
-                  .toList(),
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                FilledButton.icon(
+                  onPressed: () => launchExternalUrl(links.first.url),
+                  icon: const Icon(Icons.mail_outline_rounded, size: 18),
+                  label: const Text('Email me'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: openResume,
+                  icon: const Icon(Icons.description_outlined, size: 18),
+                  label: const Text('View resume'),
+                ),
+              ],
             ),
             const SizedBox(height: 48),
-
-            // ── Big CTA ──────────────────────────────────
-            HoverScaleButton(
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: () => launchExternalUrl(PortfolioData.email),
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 40, vertical: 18),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      gradient: AppColors.neonGradient,
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.cyberpunkPink.withAlpha(60),
-                          blurRadius: 24,
-                          spreadRadius: 2,
-                          offset: const Offset(-4, 0),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                // Two columns of contact methods when there's room.
+                final twoColumns = constraints.maxWidth >= 640;
+                final tileWidth = twoColumns
+                    ? (constraints.maxWidth - 16) / 2
+                    : constraints.maxWidth;
+                return Wrap(
+                  spacing: 16,
+                  runSpacing: 16,
+                  children: [
+                    for (final link in links)
+                      SizedBox(
+                        width: tileWidth,
+                        child: _ContactTile(
+                          icon: link.icon,
+                          label: link.label,
+                          value: link.value,
+                          url: link.url,
                         ),
-                        BoxShadow(
-                          color: AppColors.electricBlue.withAlpha(60),
-                          blurRadius: 24,
-                          spreadRadius: 2,
-                          offset: const Offset(4, 0),
-                        ),
-                      ],
-                    ),
-                    child: Text(
-                      'Say Hello!',
-                      style: GoogleFonts.poppins(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: isMobile ? 16 : 18,
-                        letterSpacing: 1,
                       ),
-                    ),
-                  ),
-                ),
-              ),
+                  ],
+                );
+              },
             ),
           ],
         ),
@@ -96,49 +70,79 @@ class ContactSection extends StatelessWidget {
   }
 }
 
-// ── Private: Social icon button ──────────────────────────
-class _ContactButton extends StatelessWidget {
-  final IconData icon;
+/// Bordered row showing a contact method and its value; opens the link.
+class _ContactTile extends StatefulWidget {
+  final FaIconData icon;
   final String label;
+  final String value;
   final String url;
-  final Color color;
 
-  const _ContactButton({
+  const _ContactTile({
     required this.icon,
     required this.label,
+    required this.value,
     required this.url,
-    required this.color,
   });
 
   @override
+  State<_ContactTile> createState() => _ContactTileState();
+}
+
+class _ContactTileState extends State<_ContactTile> {
+  bool _hovered = false;
+
+  @override
   Widget build(BuildContext context) {
-    return HoverScaleButton(
-      hoverScale: 1.15,
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Semantics(
+      link: true,
+      label: '${widget.label}: ${widget.value}',
+      excludeSemantics: true,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () => launchExternalUrl(url),
-          borderRadius: BorderRadius.circular(16),
-          child: Container(
-            width: 100,
-            height: 100,
+          onTap: () => launchExternalUrl(widget.url),
+          onHover: (h) => setState(() => _hovered = h),
+          borderRadius: BorderRadius.circular(12),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              color: AppColors.cardBg,
-              border: Border.all(color: color.withAlpha(60)),
+              color: colors.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: _hovered ? colors.primary : colors.outlineVariant,
+              ),
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+            child: Row(
               children: [
-                Icon(icon, color: color, size: 32),
-                const SizedBox(height: 8),
-                Text(
-                  label,
-                  style: GoogleFonts.poppins(
-                    color: AppColors.grey,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                FaIcon(widget.icon, size: 18, color: colors.onSurfaceVariant),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.label,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        widget.value,
+                        style: theme.textTheme.titleSmall,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ),
+                ),
+                Icon(
+                  Icons.arrow_outward_rounded,
+                  size: 18,
+                  color: _hovered ? colors.primary : colors.onSurfaceVariant,
                 ),
               ],
             ),

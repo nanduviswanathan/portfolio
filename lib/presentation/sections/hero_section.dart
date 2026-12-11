@@ -1,181 +1,181 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:animated_text_kit/animated_text_kit.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-import '../../core/services/resume_generator.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/utils/url_helper.dart';
 import '../../data/portfolio_data.dart';
 import '../widgets/animated_entrance.dart';
-import '../widgets/hover_scale_button.dart';
+import '../widgets/section_wrapper.dart';
 
 class HeroSection extends StatelessWidget {
-  final VoidCallback? onViewProjects;
+  final VoidCallback onViewProjects;
 
-  const HeroSection({super.key, this.onViewProjects});
+  const HeroSection({super.key, required this.onViewProjects});
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final isMobile = size.width < 768;
+    final mobile = Breakpoints.isMobile(context);
+    final desktop = Breakpoints.isDesktop(context);
 
-    return SizedBox(
-      height: size.height,
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: isMobile ? 24 : 48),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // ── Greeting ───────────────────────────────
-              AnimatedEntrance(
-                delay: const Duration(milliseconds: 300),
-                child: Text(
-                  PortfolioData.greeting,
-                  style: GoogleFonts.firaCode(
-                    fontSize: isMobile ? 16 : 20,
-                    color: AppColors.electricBlue,
-                    fontWeight: FontWeight.w500,
+    return Padding(
+      padding: EdgeInsets.only(
+        top: mobile ? 48 : 104,
+        bottom: mobile ? 72 : 120,
+      ),
+      child: ContentContainer(
+        child: desktop
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(child: _HeroText(onViewProjects: onViewProjects)),
+                  const SizedBox(width: 72),
+                  const AnimatedEntrance(
+                    delay: Duration(milliseconds: 200),
+                    child: _Portrait(size: 320),
                   ),
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // ── Name ───────────────────────────────────
-              AnimatedEntrance(
-                delay: const Duration(milliseconds: 600),
-                child: ShaderMask(
-                  shaderCallback: (bounds) =>
-                      AppColors.neonGradient.createShader(bounds),
-                  child: Text(
-                    PortfolioData.name,
-                    style: GoogleFonts.montserrat(
-                      fontSize: isMobile ? 48 : 80,
-                      fontWeight: FontWeight.w900,
-                      height: 1.05,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // ── Typewriter ─────────────────────────────
-              AnimatedEntrance(
-                delay: const Duration(milliseconds: 900),
-                child: SizedBox(
-                  height: isMobile ? 40 : 50,
-                  child: DefaultTextStyle(
-                    style: GoogleFonts.firaCode(
-                      fontSize: isMobile ? 18 : 28,
-                      color: AppColors.grey,
-                      fontWeight: FontWeight.w400,
-                    ),
-                    child: AnimatedTextKit(
-                      repeatForever: true,
-                      pause: const Duration(milliseconds: 1500),
-                      animatedTexts: PortfolioData.typewriterLines
-                          .map(
-                            (line) => TypewriterAnimatedText(
-                              line,
-                              speed: const Duration(milliseconds: 60),
-                            ),
-                          )
-                          .toList(),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 40),
-
-              // ── CTA Buttons ────────────────────────────
-              AnimatedEntrance(
-                delay: const Duration(milliseconds: 1200),
-                child: Wrap(
-                  spacing: 16,
-                  runSpacing: 12,
-                  children: [
-                    _HeroButton(
-                      label: 'View Projects',
-                      filled: true,
-                      onTap: () => onViewProjects?.call(),
-                    ),
-                    _HeroButton(
-                      label: 'Download Resume',
-                      filled: false,
-                      icon: Icons.download,
-                      onTap: () => ResumeGenerator.downloadResume(),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+                ],
+              )
+            : _HeroText(onViewProjects: onViewProjects, showAvatar: true),
       ),
     );
   }
 }
 
-// ── Private: Hero CTA Button ─────────────────────────────
-class _HeroButton extends StatelessWidget {
-  final String label;
-  final bool filled;
-  final VoidCallback onTap;
-  final IconData? icon;
+class _HeroText extends StatelessWidget {
+  final VoidCallback onViewProjects;
+  final bool showAvatar;
 
-  const _HeroButton({
-    required this.label,
-    required this.filled,
-    required this.onTap,
-    this.icon,
-  });
+  const _HeroText({required this.onViewProjects, this.showAvatar = false});
 
   @override
   Widget build(BuildContext context) {
-    return HoverScaleButton(
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(8),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              gradient: filled ? AppColors.pinkGradient : null,
-              border: filled
-                  ? null
-                  : Border.all(color: AppColors.electricBlue, width: 2),
-              boxShadow: [
-                BoxShadow(
-                  color: filled
-                      ? AppColors.cyberpunkPink.withAlpha(80)
-                      : AppColors.electricBlue.withAlpha(40),
-                  blurRadius: filled ? 20 : 16,
-                  spreadRadius: filled ? 1 : 0,
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, color: Colors.white, size: 18),
-                  const SizedBox(width: 8),
-                ],
-                Text(
-                  label,
-                  style: GoogleFonts.poppins(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 15,
-                  ),
-                ),
-              ],
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final mobile = Breakpoints.isMobile(context);
+
+    final byline = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(PortfolioData.name, style: theme.textTheme.titleLarge),
+        const SizedBox(height: 2),
+        Text(
+          '${PortfolioData.role} · ${PortfolioData.location}',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AnimatedEntrance(
+          child: showAvatar
+              ? Row(
+                  children: [
+                    const _Portrait(size: 64),
+                    const SizedBox(width: 16),
+                    Expanded(child: byline),
+                  ],
+                )
+              : byline,
+        ),
+        SizedBox(height: mobile ? 28 : 36),
+        AnimatedEntrance(
+          delay: const Duration(milliseconds: 80),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: Semantics(
+              header: true,
+              child: Text(
+                PortfolioData.heroHeadline,
+                style: mobile
+                    ? theme.textTheme.displaySmall
+                    : theme.textTheme.displayMedium,
+              ),
             ),
           ),
+        ),
+        const SizedBox(height: 24),
+        AnimatedEntrance(
+          delay: const Duration(milliseconds: 160),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: Text(
+              PortfolioData.heroSummary,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 40),
+        AnimatedEntrance(
+          delay: const Duration(milliseconds: 240),
+          child: Flex(
+            // Side by side on wider screens; full-width and stacked on phones.
+            direction: mobile ? Axis.vertical : Axis.horizontal,
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: mobile
+                ? CrossAxisAlignment.stretch
+                : CrossAxisAlignment.center,
+            spacing: 12,
+            children: [
+              FilledButton(
+                onPressed: onViewProjects,
+                child: const Text('View my work'),
+              ),
+              OutlinedButton.icon(
+                onPressed: openResume,
+                icon: const Icon(Icons.description_outlined, size: 18),
+                label: const Text('View resume'),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 32),
+        AnimatedEntrance(
+          delay: const Duration(milliseconds: 320),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final link in PortfolioData.contactLinks.take(3))
+                IconButton(
+                  tooltip: link.label,
+                  onPressed: () => launchExternalUrl(link.url),
+                  color: colors.onSurfaceVariant,
+                  icon: FaIcon(link.icon, size: 18),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Circular profile photo with a hairline ring. The source image is a
+/// circle on a black square, so a circular crop avoids black corners.
+class _Portrait extends StatelessWidget {
+  final double size;
+
+  const _Portrait({required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      padding: const EdgeInsets.all(1),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+      ),
+      child: ClipOval(
+        child: Image.asset(
+          'assets/images/profile.jpeg',
+          fit: BoxFit.cover,
+          semanticLabel: 'Photo of ${PortfolioData.name}',
         ),
       ),
     );

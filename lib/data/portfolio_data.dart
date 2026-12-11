@@ -1,383 +1,424 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-import '../core/theme/app_colors.dart';
+import 'models/experience_model.dart';
 import 'models/project_model.dart';
-import 'models/tech_item_model.dart';
 
 /// ─────────────────────────────────────────────────────────
 /// Single source of truth for ALL portfolio content.
 /// Edit this file to update your portfolio — no digging
 /// through widget trees.
+///
+/// Content follows the resume in web/resume/Nandu-Viswanathan-Resume.pdf.
+/// When you update the resume, replace that file and update this one.
 /// ─────────────────────────────────────────────────────────
 abstract final class PortfolioData {
-  // ── Personal ─────────────────────────────────────────
-  static const String name = 'Nandu\nViswanathan.';
-  static const String greeting = "Hey there! I'm";
-  static const String email = 'mailto:nanduvishwanathan@gmail.com';
+  // ── Identity ─────────────────────────────────────────
+  static const String name = 'Nandu Viswanathan';
+  static const String initials = 'NV';
+  static const String role = 'Senior Software Engineer';
+  static const String location = 'Kochi, Kerala, India';
 
-  // ── Hero typewriter lines ────────────────────────────
-  static const List<String> typewriterLines = [
-    'Senior Software Engineer. 5+ Years.',
-    'Flutter Specialist. iOS Native Dev. Node.js Wizard.',
-    'Building Apps that Matter.',
-  ];
+  /// Path of the resume PDF, relative to the site root (see web/resume/).
+  static const String resumePath = 'resume/Nandu-Viswanathan-Resume.pdf';
+
+  // ── Hero ─────────────────────────────────────────────
+  static const String heroHeadline =
+      'I build mobile apps and the cloud backends behind them.';
+  static const String heroSummary =
+      '6+ years building Flutter apps and AWS serverless backends for '
+      'healthcare, IoT and industrial clients in the US and UK.';
 
   // ── About ────────────────────────────────────────────
-  static const String bioLeading =
-      "I'm a Senior Software Engineer with 5+ years of experience, specializing in ";
-  static const String bioHighlight1 =
-      'Flutter, native iOS & Node.js';
-  static const String bioMid = ' with deep expertise in ';
-  static const String bioHighlight2 =
-      'IoT, BLE, and AWS serverless architectures';
-  static const String bioTrailing =
-      ". I build high-performance mobile apps end-to-end — from "
-      "pixel-perfect Flutter UIs to Node.js-powered AWS Lambda backends "
-      "with Cognito auth and API Gateway.\n\n"
-      "Currently a Senior Software Engineer at Gadgeon Smart Systems, I lead "
-      "complex projects integrating payment gateways, IoT protocols, and "
-      "cloud platforms. From FDA-compliant medical monitors to smart "
-      "thermostat controllers — I ship the full stack. Passionate about "
-      "clean architecture (MVVM), mentoring developers, and delivering "
-      "seamless user experiences.";
-
-  static const List<({String label, Color color})> skillChips = [
-    (label: 'Flutter', color: AppColors.electricBlue),
-    (label: 'Dart', color: AppColors.cyberpunkPink),
-    (label: 'Node.js', color: AppColors.electricBlue),
-    (label: 'Swift', color: AppColors.cyberpunkPink),
-    (label: 'AWS Lambda', color: AppColors.electricBlue),
-    (label: 'Firebase', color: AppColors.cyberpunkPink),
-    (label: 'REST API', color: AppColors.electricBlue),
-    (label: 'BLE', color: AppColors.cyberpunkPink),
-    (label: 'MQTT', color: AppColors.electricBlue),
-    (label: 'IoT', color: AppColors.cyberpunkPink),
-    (label: 'Cognito', color: AppColors.electricBlue),
-    (label: 'MVVM', color: AppColors.cyberpunkPink),
+  static const String aboutTitle = 'From the device to the cloud';
+  static const List<String> aboutParagraphs = [
+    "I'm a Senior Software Engineer with 6+ years of experience building "
+        'cross-platform mobile apps and cloud backends for healthcare, IoT '
+        'and industrial clients in the US and UK.',
+    'I specialize in Flutter apps that talk to real hardware over BLE, '
+        'Wi-Fi and MQTT, including medical wearables, smart thermostats and '
+        'pool controllers, and in secure Node.js and AWS serverless backends '
+        'with JWT authentication, role-based access control and AES-256 '
+        'encryption of patient health information (PHI).',
+    'I use AI coding tools such as Claude Code and Cursor to speed up '
+        'development, with human review of all generated code.',
   ];
 
-  // ── Tech Stack ───────────────────────────────────────
-  static const List<TechItemModel> techStack = [
-    TechItemModel(
-      name: 'Flutter',
-      icon: Icons.flutter_dash,
-      color: AppColors.electricBlue,
+  static const List<({IconData icon, String title, String description})>
+  focusAreas = [
+    (
+      icon: Icons.phone_iphone_rounded,
+      title: 'Mobile apps',
+      description:
+          'Flutter apps for iOS and Android with Riverpod, offline-first '
+          'SQLite storage, and push and local notifications.',
     ),
-    TechItemModel(
-      name: 'Dart',
-      icon: Icons.code,
-      color: AppColors.cyberpunkPink,
+    (
+      icon: Icons.sensors_rounded,
+      title: 'Connected devices',
+      description:
+          'BLE, Wi-Fi, MQTT and custom TCP binary protocols for medical '
+          'wearables, smart HVAC, pool controllers and hospital systems.',
     ),
-    TechItemModel(
-      name: 'Node.js',
-      icon: Icons.dns,
-      color: Color(0xFF68A063),
+    (
+      icon: Icons.cloud_outlined,
+      title: 'Cloud backends',
+      description:
+          'Node.js on AWS Lambda, API Gateway, DynamoDB, Cognito and S3, with '
+          'OpenAPI-documented REST APIs and multi-tenant architecture.',
     ),
-    TechItemModel(
-      name: 'Swift',
-      icon: Icons.apple,
-      color: Color(0xFFFA7343),
-    ),
-    TechItemModel(
-      name: 'AWS Lambda',
-      icon: Icons.cloud,
-      color: Color(0xFFFF9900),
-    ),
-    TechItemModel(
-      name: 'Cognito',
-      icon: Icons.verified_user,
-      color: Color(0xFFDD344C),
-    ),
-    TechItemModel(
-      name: 'API Gateway',
-      icon: Icons.api,
-      color: Color(0xFF6C3DCC),
-    ),
-    TechItemModel(
-      name: 'Firebase',
-      icon: Icons.local_fire_department,
-      color: Color(0xFFFFCA28),
-    ),
-    TechItemModel(
-      name: 'BLE',
-      icon: Icons.bluetooth,
-      color: Color(0xFF0082FC),
-    ),
-    TechItemModel(
-      name: 'MQTT',
-      icon: Icons.cell_tower,
-      color: Color(0xFF660066),
-    ),
-    TechItemModel(
-      name: 'IoT',
-      icon: Icons.devices_other,
-      color: Color(0xFF00B894),
-    ),
-    TechItemModel(
-      name: 'Git',
-      icon: Icons.merge_type,
-      color: Color(0xFFF05032),
+    (
+      icon: Icons.lock_outline_rounded,
+      title: 'Secure data',
+      description:
+          'JWT authentication, role-based access control, field-level AES-256 '
+          'encryption of patient data, and HTTPS/TLS.',
     ),
   ];
+
+  // ── Experience ───────────────────────────────────────
+  static const String experienceTitle = "Where I've worked";
+  static const List<ExperienceModel> experience = [
+    ExperienceModel(
+      role: 'Senior Software Engineer',
+      company: 'Gadgeon Smart Systems Pvt. Ltd.',
+      location: 'Kochi, India',
+      period: 'Sep 2024 – Present',
+      bullets: [
+        'Build Flutter apps for healthcare and IoT devices with BLE '
+            'communication, offline-first SQLite storage and Riverpod state '
+            'management.',
+        'Develop Node.js backends on AWS serverless (Lambda, API Gateway, '
+            'DynamoDB, Cognito, S3, RDS) for multi-tenant and medical '
+            'platforms.',
+        'Secure patient and customer data with JWT authentication, '
+            'role-based access control, field-level AES-256 encryption and '
+            'HTTPS/TLS.',
+        'Design and document REST APIs with OpenAPI (Swagger) and integrate '
+            'hospital systems and IoT gateways over a custom TCP binary '
+            'protocol.',
+        'Use Claude Code, Cursor and GitHub Copilot to speed up Flutter and '
+            'Node.js development, testing and documentation, reviewing all '
+            'AI-generated code.',
+        'Own features from design through deployment, working with '
+            'cross-functional and firmware teams.',
+      ],
+    ),
+    ExperienceModel(
+      role: 'Software Engineer',
+      company: 'Gadgeon Smart Systems Pvt. Ltd.',
+      location: 'Kochi, India',
+      period: 'Sep 2020 – Sep 2024',
+      bullets: [
+        'Developed Flutter apps for US- and UK-based clients in smart HVAC, '
+            'smart pool, smart home, medical device and warehouse tracking '
+            'domains.',
+        'Implemented real-time device communication using BLE and MQTT, with '
+            'remote configuration and live sensor monitoring.',
+        'Integrated REST APIs, Firebase Cloud Messaging, local notifications, '
+            'GPS and a payment gateway into production apps.',
+        'Integrated C++ path-finding logic into Flutter through FFI to guide '
+            'warehouse users to assets.',
+        'Worked in Agile teams using Jira, Git and Bitbucket across the full '
+            'software development life cycle.',
+      ],
+    ),
+  ];
+
+  static const String educationDegree =
+      'Bachelor of Technology (B.Tech), Computer Science and Engineering';
+  static const String educationInstitution =
+      'Mar Athanasius College of Engineering, Kothamangalam, Kerala, India';
+  static const String educationPeriod = '2020';
 
   // ── Projects ─────────────────────────────────────────
+  static const String projectsTitle = "Projects I've built";
+  static const String projectsIntro =
+      'Apps and backends for healthcare, IoT and industrial clients in the '
+      'US and UK.';
+
   static const List<ProjectModel> projects = [
     ProjectModel(
-      title: 'Smart Thermostat Control',
-      description:
-          'A robust IoT mobile app enabling communication with smart thermostat '
-          'devices via REST API & MQTT. Features real-time monitoring, GPS '
-          'location sharing, weekly HVAC scheduling, pet monitoring, and '
-          'integrated auto-payments via Stripe.',
-      tags: ['Flutter', 'MQTT', 'IoT', 'REST API', 'Stripe'],
-      gradient: [AppColors.cyberpunkPink, Color(0xFF8B0050)],
-      icon: Icons.thermostat,
+      title: 'Oncology Wearable Device Platform (iEF)',
+      role: 'Full Stack Developer',
+      icon: Icons.biotech_outlined,
+      highlights: [
+        'Built a Flutter Android app that connects to a wearable medical '
+            'device over BLE to manage therapy sessions, sync the device '
+            'clock and monitor battery status.',
+        'Stored session logs offline in SQLite and synced them securely to '
+            'an AWS serverless backend handling authentication, device '
+            'management and an admin portal.',
+      ],
+      technologies: [
+        'Flutter',
+        'Dart',
+        'flutter_blue_plus (BLE)',
+        'Riverpod',
+        'SQLite',
+        'Node.js',
+        'AWS Lambda',
+        'API Gateway',
+        'Amazon RDS',
+        'Amazon S3',
+        'CloudWatch',
+        'JWT',
+        'HTTPS/TLS',
+      ],
     ),
     ProjectModel(
-      title: 'Medical Device Monitor',
-      description:
-          'An FDA-compliant app for monitoring patient data via BLE. '
-          'Built Node.js AWS Lambda functions to store device data in AWS '
-          'databases, with Cognito auth and API Gateway. Features offline-first '
-          'architecture with auto-sync, therapy scheduling, and a clean '
-          'Flutter UI to stringent regulatory standards.',
-      tags: ['Flutter', 'BLE', 'Node.js', 'AWS Lambda', 'Cognito'],
-      gradient: [Color(0xFF10B981), Color(0xFF047857)],
-      icon: Icons.health_and_safety,
+      title: 'TestJig – Multi-Tenant Serverless Cloud Platform',
+      role: 'Backend Developer',
+      icon: Icons.developer_board_outlined,
+      highlights: [
+        'Built serverless microservices for automated board-level test '
+            'execution in electronics manufacturing, with tenant isolation '
+            'and high availability.',
+        'Implemented license key generation and activation, multi-level user '
+            'management with Cognito RBAC, single and batch test-result '
+            'ingestion, raw log storage and dashboard reporting.',
+      ],
+      technologies: [
+        'Node.js',
+        'AWS Lambda',
+        'API Gateway',
+        'DynamoDB',
+        'Cognito',
+        'S3',
+        'JWT',
+        'RBAC',
+      ],
     ),
     ProjectModel(
-      title: 'Warehouse Asset Tracker',
-      description:
-          'A real-time asset tracking system with optimized shortest-path '
-          'calculation. Built with MQTT for efficient real-time communication, '
-          'REST API integration, and C++ modules for high-performance '
-          'pathfinding algorithms.',
-      tags: ['Flutter', 'MQTT', 'C++', 'Real-Time'],
-      gradient: [AppColors.electricBlue, Color(0xFF0080AA)],
-      icon: Icons.warehouse,
+      title: 'Healthcare IoT Prescription Management Backend',
+      role: 'Backend Developer',
+      icon: Icons.medication_outlined,
+      highlights: [
+        'Built secure REST APIs connecting hospital information systems to '
+            'LED-enabled medication bins for hospitals and pharmacies.',
+        'Delivered real-time visual and audible medication alerts over a '
+            'custom TCP binary protocol, protecting PHI with field-level '
+            'AES-256 encryption and API-key authentication.',
+      ],
+      technologies: [
+        'Node.js',
+        'Express.js',
+        'SQLite',
+        'REST APIs',
+        'Raw TCP Binary Protocol',
+        'AES-256',
+        'OpenAPI (Swagger)',
+      ],
     ),
     ProjectModel(
-      title: 'iEF Wearable Therapy Platform',
-      description:
-          'End-to-end mobile + cloud solution for a wearable medical device '
-          'delivering Induced Electric Field (iEF) therapy for oncology '
-          '(TNBC). Built the Flutter app connecting to the smart garment via '
-          'BLE, with offline-first local storage and background cloud sync. '
-          'Designed the full AWS serverless backend — Node.js Lambda functions, '
-          'API Gateway, Amazon RDS — handling therapy logs, device mapping, '
-          'and clinician dashboards with secure auth and data consistency.',
-      tags: ['Flutter', 'Node.js', 'AWS Lambda', 'BLE', 'RDS'],
-      gradient: [Color(0xFF7C3AED), Color(0xFF4C1D95)],
-      icon: Icons.biotech,
+      title: 'Device Monitor – Flutter IoT App',
+      role: 'Senior Flutter Developer',
+      icon: Icons.watch_outlined,
+      highlights: [
+        'Built a single iOS and Android app that connects to BLE and Wi-Fi '
+            'devices such as smart bands and sensors, with live readings, '
+            '7-day history and alerts.',
+        'Designed config-driven white-labeling so each customer gets a '
+            'rebranded app and new devices are added without new code.',
+      ],
+      technologies: [
+        'Flutter',
+        'Dart',
+        'Riverpod',
+        'universal_ble (BLE)',
+        'Wi-Fi',
+        'SQLite',
+        'flutter_secure_storage',
+        'GitHub Actions',
+      ],
+    ),
+    ProjectModel(
+      title: 'Smart Pool Management App',
+      role: 'Flutter Developer',
+      icon: Icons.pool_outlined,
+      highlights: [
+        'Built an app for a US smart water company to monitor pH, ORP, '
+            'temperature and flow rate in real time.',
+        'Implemented low-latency BLE and MQTT connectivity for device '
+            'communication and remote configuration.',
+      ],
+      technologies: ['Flutter', 'BLE', 'MQTT', 'REST APIs', 'Local Storage'],
+    ),
+    ProjectModel(
+      title: 'Smart Thermostat Control App 2.0 (RV HVAC)',
+      role: 'Developer',
+      icon: Icons.thermostat_rounded,
+      highlights: [
+        'Built climate control, pet safety and automation features for smart '
+            'thermostats in recreational vehicles for a US HVAC provider.',
+      ],
+      technologies: [
+        'Flutter',
+        'Dart',
+        'MQTT',
+        'REST APIs',
+        'GPS',
+        'Payment Gateway',
+      ],
+    ),
+    ProjectModel(
+      title: 'Warehouse Asset Tracking App',
+      role: 'Developer',
+      icon: Icons.warehouse_outlined,
+      highlights: [
+        'Built an app that locates assets inside a warehouse and shows the '
+            "shortest path from the user's current location.",
+      ],
+      technologies: ['Flutter', 'Dart', 'MQTT', 'REST APIs', 'C++ (via FFI)'],
     ),
   ];
 
-  // ── Social / Contact links ───────────────────────────
-  static const List<({IconData icon, String label, String url, Color color})>
-      socialLinks = [
+  static const List<({String name, String details})> otherProjects = [
     (
-      icon: FontAwesomeIcons.github,
-      label: 'GitHub',
-      url: 'https://github.com/nanduviswanathan',
-      color: AppColors.white,
+      name: 'Smart Health Monitoring App',
+      details: 'UK medical smartwatch, Flutter',
+    ),
+    (
+      name: 'Medical Device Monitoring App',
+      details: 'Flutter, BLE, local notifications',
+    ),
+    (name: 'Smart Home Automation App', details: 'Flutter, Firebase Messaging'),
+    (name: 'Smart RV Environment Control App v1.0', details: 'Flutter, MQTT'),
+    (name: 'Stencil Management App', details: 'iOS, Swift'),
+  ];
+
+  // ── Skills ───────────────────────────────────────────
+  static const String skillsTitle = 'Tools I work with';
+  static const List<({String title, List<String> skills})> skillGroups = [
+    (
+      title: 'Languages',
+      skills: ['Dart', 'JavaScript (Node.js)', 'Swift', 'C++ (via FFI)'],
+    ),
+    (
+      title: 'Mobile',
+      skills: [
+        'Flutter',
+        'Riverpod',
+        'iOS (Swift)',
+        'Android',
+        'Flutter Local Notifications',
+        'Firebase Cloud Messaging',
+      ],
+    ),
+    (
+      title: 'Device Connectivity / IoT',
+      skills: [
+        'Bluetooth Low Energy (BLE)',
+        'flutter_blue_plus',
+        'universal_ble',
+        'MQTT',
+        'Wi-Fi',
+        'Raw TCP Binary Protocol',
+        'GPS',
+      ],
+    ),
+    (
+      title: 'Backend',
+      skills: [
+        'Node.js',
+        'Express.js',
+        'REST APIs',
+        'OpenAPI (Swagger)',
+        'Serverless Microservices',
+        'Multi-Tenant Architecture',
+      ],
+    ),
+    (
+      title: 'Cloud (AWS)',
+      skills: [
+        'AWS Lambda',
+        'Amazon API Gateway',
+        'Amazon DynamoDB',
+        'Amazon Cognito',
+        'Amazon S3',
+        'Amazon RDS',
+        'AWS CloudWatch',
+        'Firebase',
+      ],
+    ),
+    (
+      title: 'Databases',
+      skills: ['Amazon DynamoDB', 'MySQL', 'SQLite', 'Core Data'],
+    ),
+    (
+      title: 'Security',
+      skills: [
+        'JWT Authentication',
+        'Role-Based Access Control (RBAC)',
+        'AES-256 Encryption',
+        'HTTPS/TLS',
+        'flutter_secure_storage',
+        'API-Key Authentication',
+      ],
+    ),
+    (
+      title: 'AI Coding Tools',
+      skills: ['Claude Code', 'Cursor', 'GitHub Copilot'],
+    ),
+    (
+      title: 'Tools & DevOps',
+      skills: [
+        'Git',
+        'GitHub',
+        'GitHub Actions',
+        'Bitbucket',
+        'Jira',
+        'Postman',
+        'Android Studio',
+        'Xcode',
+        'Visual Studio Code',
+      ],
+    ),
+    (
+      title: 'Methodologies',
+      skills: ['Agile', 'Software Development Life Cycle (SDLC)'],
+    ),
+  ];
+
+  static const List<String> languages = [
+    'English (Fluent)',
+    'Malayalam (Native)',
+  ];
+
+  // ── Contact ──────────────────────────────────────────
+  static const String contactTitle = "Let's build something together";
+  static const String contactIntro =
+      'Building a Flutter app that talks to hardware, or the serverless '
+      "backend behind it? I'm always open to discussing new projects and "
+      'roles.';
+
+  static const List<({FaIconData icon, String label, String value, String url})>
+  contactLinks = [
+    (
+      icon: FontAwesomeIcons.envelope,
+      label: 'Email',
+      value: 'nanduvishwanathan@gmail.com',
+      url: 'mailto:nanduvishwanathan@gmail.com',
     ),
     (
       icon: FontAwesomeIcons.linkedin,
       label: 'LinkedIn',
+      value: 'linkedin.com/in/nanduviswanathan',
       url: 'https://www.linkedin.com/in/nanduviswanathan',
-      color: Color(0xFF0A66C2),
     ),
     (
-      icon: Icons.email,
-      label: 'Email',
-      url: 'mailto:nanduvishwanathan@gmail.com',
-      color: AppColors.cyberpunkPink,
+      icon: FontAwesomeIcons.github,
+      label: 'GitHub',
+      value: 'github.com/nanduviswanathan',
+      url: 'https://github.com/nanduviswanathan',
     ),
     (
-      icon: Icons.phone,
-      label: 'Call',
+      icon: FontAwesomeIcons.phone,
+      label: 'Phone',
+      value: '+91 99464 21621',
       url: 'tel:+919946421621',
-      color: AppColors.electricBlue,
     ),
   ];
 
-  static const String contactHeadline =
-      "Need a Flutter app with a serverless backend? An IoT solution end-to-end?\n"
-      "I'm always open to discussing exciting development opportunities.";
-
-  static const String footerText =
-      '© 2026 Nandu Viswanathan. Built with Flutter & a lot of caffeine.';
-
-  // ═══════════════════════════════════════════════════════
-  // RESUME-ONLY DATA (used by PDF generator)
-  // ═══════════════════════════════════════════════════════
-
-  static const String resumeName = 'Nandu Viswanathan';
-  static const String resumeTitle = 'Senior Software Engineer';
-  static const String resumeLocation = 'Kochi, India';
-  static const String resumePhone = '+91-9946421621';
-  static const String resumeEmail = 'nanduvishwanathan@gmail.com';
-  static const String resumeLinkedIn =
-      'linkedin.com/in/nanduviswanathan';
-
-  static const String resumeSummary =
-      'Senior Software Engineer with 5+ years of experience in mobile '
-      'application development, specializing in Flutter, native iOS, and '
-      'Node.js serverless backends (AWS Lambda). Expertise in building '
-      'high-performance, scalable applications with IoT/BLE integration, '
-      'MVVM architecture, and Agile methodologies. Proven track record '
-      'delivering FDA-compliant medical apps, IoT platforms, and cloud-connected '
-      'mobile solutions. Passionate about clean code, mentoring teams, and '
-      'shipping products that matter.';
-
-  // ── Experience ─────────────────────────────────────────
-  static const List<ResumeExperience> resumeExperience = [
-    ResumeExperience(
-      company: 'Gadgeon Smart Systems Pvt Limited',
-      role: 'Senior Software Engineer',
-      period: 'October 2024 – Present',
-      bullets: [
-        'Led design and deployment of complex mobile applications integrating payment gateways, IoT, and real-time communication, ensuring scalability and security.',
-        'Built full-stack solution for iEF wearable therapy platform — Flutter app with BLE connectivity and Node.js AWS Lambda serverless backend with API Gateway, Cognito, and Amazon RDS.',
-        'Mentored and guided junior developers, establishing best practices and fostering a collaborative team environment.',
-        'Collaborated with stakeholders to align technical solutions with business objectives, delivering impactful software.',
-      ],
-    ),
-    ResumeExperience(
-      company: 'Gadgeon Smart Systems Pvt Limited',
-      role: 'Software Engineer',
-      period: 'September 2020 – September 2024',
-      bullets: [
-        'Designed, developed, and maintained mobile applications using Flutter and native iOS (Swift), delivering high-performance user-centric solutions.',
-        'Built FDA-compliant medical device monitoring app with BLE communication, offline-first architecture, and auto-sync capabilities.',
-        'Developed smart thermostat control app with REST API & MQTT, real-time monitoring, HVAC scheduling, and Stripe payment integration.',
-        'Built real-time warehouse asset tracking system with MQTT, shortest-path algorithms, and C++ modules for enhanced performance.',
-        'Implemented REST APIs and integrated third-party libraries to enhance application functionality and usability.',
-        'Optimized application performance through debugging, profiling, and resolving bottlenecks.',
-      ],
-    ),
-  ];
-
-  // ── Education ──────────────────────────────────────────
-  static const String educationDegree =
-      'B.Tech in Computer Science and Engineering';
-  static const String educationUniversity =
-      'A P J Abdul Kalam Technological University';
-  static const String educationPeriod = 'August 2016 – July 2020';
-
-  // ── Resume Projects (detailed bullet points) ────────────
-  static const List<ResumeProject> resumeProjects = [
-    ResumeProject(
-      title: 'Smart Thermostat Control Application',
-      bullets: [
-        'Developed a robust mobile application enabling seamless communication with smart thermostat devices through REST API and MQTT protocols, integrated with a cloud platform.',
-        'Implemented comprehensive user and device management for efficient registration and onboarding processes.',
-        'Enabled real-time device monitoring and alert delivery for critical updates and system events.',
-        'Designed specialized features for pet monitoring, ensuring safety and comfort in various environments.',
-        'Provided users with access to HVAC system details and control, facilitating optimal temperature management.',
-        'Integrated GPS location sharing functionality for improved navigation and coordination.',
-        'Built a temperature scheduling system, allowing users to automate weekly HVAC settings for energy efficiency and convenience.',
-        'Incorporated auto payment features for seamless transactions and uninterrupted services.',
-      ],
-    ),
-    ResumeProject(
-      title: 'Medical Device Monitoring Application',
-      bullets: [
-        'Designed and developed an FDA-compliant application for monitoring patient data using BLE and REST API communication protocols, ensuring adherence to stringent regulatory standards.',
-        'Focused on Flutter UI development, ensuring a clean, intuitive, and user-friendly interface.',
-        'Integrated a local notification system for therapy scheduling, improving patient care and adherence.',
-        'Implemented offline functionality with an auto-sync feature, enabling data to be stored locally and seamlessly uploaded to the server when an internet connection is available, ensuring continuity and accuracy.',
-      ],
-    ),
-    ResumeProject(
-      title: 'iEF Wearable Therapy Platform',
-      bullets: [
-        'Led development of a mobile + cloud solution for a wearable medical device delivering Induced Electric Field (iEF) therapy for oncology applications (TNBC).',
-        'Built the Flutter application connecting to the smart garment wearable via BLE, with offline-first local storage and periodic background synchronization to cloud.',
-        'Designed the full AWS serverless backend using Node.js deployed on AWS Lambda, integrated with API Gateway and Amazon RDS for structured relational data storage.',
-        'Implemented secure BLE-to-cloud data pipeline for therapy logs, device mapping, and clinician dashboards.',
-        'Designed an offline-first data synchronization strategy (local storage to periodic cloud upload) ensuring reliability and data consistency.',
-        'Built scalable RESTful APIs with structured error handling, validation, and environment-based deployment.',
-      ],
-    ),
-    ResumeProject(
-      title: 'Warehouse Asset Tracking System',
-      bullets: [
-        'Built a real-time asset tracking application with optimized shortest-path calculation capabilities.',
-        'Developed user-friendly interfaces and integrated MQTT for efficient real-time communication.',
-        'Incorporated advanced functionalities like API integration and C++ modules for enhanced performance.',
-      ],
-    ),
-  ];
-
-  // ── Skills (categorized for resume) ────────────────────
-  static const List<ResumeSkillCategory> resumeSkillCategories = [
-    ResumeSkillCategory(
-      category: 'Programming Languages and Frameworks',
-      skills: 'Dart, Flutter SDK, Swift, Node.js',
-    ),
-    ResumeSkillCategory(
-      category: 'Protocols and Communication',
-      skills: 'IoT, Bluetooth Low Energy (BLE), MQTT',
-    ),
-    ResumeSkillCategory(
-      category: 'State Management & Architecture',
-      skills: 'Provider, GetX, MVVM, MVC',
-    ),
-    ResumeSkillCategory(
-      category: 'Backend and APIs',
-      skills:
-          'REST API, Node.js, AWS Lambda, API Gateway, Amazon Cognito, Amazon RDS, '
-          'Firebase: Firebase Authentication, Cloud Firestore, Firebase Analytics, '
-          'Firebase Crashlytics',
-    ),
-    ResumeSkillCategory(
-      category: 'Tools and Platforms',
-      skills:
-          'Xcode, Android Studio, VS Code, Version Control: Git, Bitbucket, '
-          'Collaboration Tools: Atlassian Suite (Jira, Confluence)',
-    ),
-    ResumeSkillCategory(
-      category: 'Deployment and Publishing',
-      skills: 'Google Play Store and Apple App Store Publishing',
-    ),
-    ResumeSkillCategory(
-      category: 'Specialized Integrations',
-      skills: 'Stripe, Apple Push Notifications, Firebase Push Notifications',
-    ),
-  ];
-
-  // ── Languages ──────────────────────────────────────────
-  static const List<String> resumeLanguages = ['English', 'Malayalam'];
-}
-
-// ── Resume models (kept here to avoid extra files) ───────
-
-class ResumeExperience {
-  final String company;
-  final String role;
-  final String period;
-  final List<String> bullets;
-
-  const ResumeExperience({
-    required this.company,
-    required this.role,
-    required this.period,
-    required this.bullets,
-  });
-}
-
-class ResumeProject {
-  final String title;
-  final List<String> bullets;
-
-  const ResumeProject({required this.title, required this.bullets});
-}
-
-class ResumeSkillCategory {
-  final String category;
-  final String skills;
-
-  const ResumeSkillCategory({required this.category, required this.skills});
+  static const String footerText = '© 2026 Nandu Viswanathan';
 }

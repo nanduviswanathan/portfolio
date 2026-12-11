@@ -1,44 +1,146 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-import '../../core/theme/app_colors.dart';
 import '../../data/models/project_model.dart';
 import '../../data/portfolio_data.dart';
 import '../widgets/animated_entrance.dart';
-import '../widgets/section_title.dart';
+import '../widgets/icon_badge.dart';
 import '../widgets/section_wrapper.dart';
+import '../widgets/tag_chip.dart';
 
 class ProjectsSection extends StatelessWidget {
   const ProjectsSection({super.key});
 
+  static const double _gap = 24;
+
   @override
   Widget build(BuildContext context) {
-    final isMobile = MediaQuery.of(context).size.width < 768;
-    final projects = PortfolioData.projects;
+    final cards = <Widget>[
+      for (final project in PortfolioData.projects)
+        _ProjectCard(project: project),
+      if (PortfolioData.otherProjects.isNotEmpty) const _OtherProjectsCard(),
+    ];
 
     return SectionWrapper(
-      padding:
-          EdgeInsets.symmetric(vertical: 80, horizontal: isMobile ? 0 : 20),
+      eyebrow: 'Selected work',
+      title: PortfolioData.projectsTitle,
+      intro: PortfolioData.projectsIntro,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Two columns when there's room, otherwise one.
+          final columns = constraints.maxWidth >= 760 ? 2 : 1;
+          final rows = <List<Widget>>[
+            for (var i = 0; i < cards.length; i += columns)
+              cards.sublist(i, (i + columns).clamp(0, cards.length)),
+          ];
+
+          return Column(
+            children: [
+              for (final (r, row) in rows.indexed) ...[
+                if (r > 0) const SizedBox(height: _gap),
+                // Cards in a row share the height of the tallest one.
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (c, card) in row.indexed) ...[
+                        if (c > 0) const SizedBox(width: _gap),
+                        Expanded(
+                          child: AnimatedEntrance(
+                            delay: Duration(milliseconds: 100 * c),
+                            child: card,
+                          ),
+                        ),
+                      ],
+                      // Keep a lone last card at half width.
+                      if (row.length < columns) ...[
+                        const SizedBox(width: _gap),
+                        const Expanded(child: SizedBox()),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Shared card frame.
+class _Card extends StatelessWidget {
+  final Widget child;
+
+  const _Card({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(28),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _ProjectCard extends StatelessWidget {
+  final ProjectModel project;
+
+  const _ProjectCard({required this.project});
+
+  /// Technology chips shown before collapsing the rest into "+N".
+  static const int _maxChips = 6;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final tech = project.technologies;
+    final shown = tech.take(_maxChips).toList();
+    final hidden = tech.skip(_maxChips).toList();
+
+    return _Card(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 0),
-            child: const SectionTitle(number: '03.', title: 'Projects'),
+          IconBadge(icon: project.icon, size: 44),
+          const SizedBox(height: 20),
+          Text(project.title, style: theme.textTheme.titleLarge),
+          const SizedBox(height: 4),
+          Text(
+            project.role,
+            style: theme.textTheme.labelMedium?.copyWith(color: colors.primary),
           ),
-          SizedBox(
-            height: 380,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              itemCount: projects.length,
-              itemBuilder: (context, index) {
-                return AnimatedEntrance(
-                  delay: Duration(milliseconds: 150 * index),
-                  child: _ProjectCard(project: projects[index]),
-                );
-              },
+          const SizedBox(height: 12),
+          Text(
+            project.highlights.join(' '),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
             ),
+          ),
+          const Spacer(),
+          const SizedBox(height: 24),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final t in shown) TagChip(label: t),
+              if (hidden.isNotEmpty)
+                Tooltip(
+                  message: hidden.join(', '),
+                  child: Semantics(
+                    label: 'and ${hidden.length} more: ${hidden.join(', ')}',
+                    excludeSemantics: true,
+                    child: TagChip(label: '+${hidden.length}'),
+                  ),
+                ),
+            ],
           ),
         ],
       ),
@@ -46,136 +148,35 @@ class ProjectsSection extends StatelessWidget {
   }
 }
 
-// ── Private: Project card with tilt + lift on hover ──────
-class _ProjectCard extends StatefulWidget {
-  final ProjectModel project;
-
-  const _ProjectCard({required this.project});
-
-  @override
-  State<_ProjectCard> createState() => _ProjectCardState();
-}
-
-class _ProjectCardState extends State<_ProjectCard> {
-  bool _hovered = false;
+/// Smaller projects, listed by name.
+class _OtherProjectsCard extends StatelessWidget {
+  const _OtherProjectsCard();
 
   @override
   Widget build(BuildContext context) {
-    final g = widget.project.gradient;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOutCubic,
-        width: 320,
-        margin: const EdgeInsets.only(right: 24, top: 8, bottom: 8),
-        transform: Matrix4.identity()
-          ..setEntry(3, 2, 0.001)
-          ..rotateY(_hovered ? -0.03 : 0)
-          ..translate(0.0, _hovered ? -10.0 : 0.0),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: AppColors.cardBg,
-          border: Border.all(
-            color: _hovered ? g[0].withAlpha(150) : Colors.white.withAlpha(15),
-            width: 1.5,
-          ),
-          boxShadow: _hovered
-              ? [
-                  BoxShadow(
-                    color: g[0].withAlpha(50),
-                    blurRadius: 32,
-                    spreadRadius: 2,
-                    offset: const Offset(0, 8),
-                  )
-                ]
-              : [
-                  BoxShadow(
-                    color: Colors.black.withAlpha(60),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  )
-                ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Icon header
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  gradient: LinearGradient(
-                    colors: g,
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  boxShadow: [
-                    BoxShadow(color: g[0].withAlpha(80), blurRadius: 16),
-                  ],
-                ),
-                child: Icon(
-                  widget.project.icon,
-                  color: Colors.white,
-                  size: 28,
-                ),
+    return _Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const IconBadge(icon: Icons.apps_rounded, size: 44),
+          const SizedBox(height: 20),
+          Text('Other projects', style: theme.textTheme.titleLarge),
+          const SizedBox(height: 16),
+          for (final (i, p) in PortfolioData.otherProjects.indexed) ...[
+            if (i > 0) const SizedBox(height: 14),
+            Text(p.name, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 2),
+            Text(
+              p.details,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
               ),
-              const SizedBox(height: 20),
-              Text(
-                widget.project.title,
-                style: GoogleFonts.poppins(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.white,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Expanded(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  child: Text(
-                    widget.project.description,
-                    style: GoogleFonts.poppins(
-                      fontSize: 13,
-                      color: AppColors.grey,
-                      height: 1.6,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: widget.project.tags
-                    .map(
-                      (tag) => Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(6),
-                          color: g[0].withAlpha(25),
-                          border: Border.all(color: g[0].withAlpha(80)),
-                        ),
-                        child: Text(
-                          tag,
-                          style: GoogleFonts.firaCode(
-                            fontSize: 11,
-                            color: g[0],
-                          ),
-                        ),
-                      ),
-                    )
-                    .toList(),
-              ),
-            ],
-          ),
-        ),
+            ),
+          ],
+        ],
       ),
     );
   }

@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-import '../../core/theme/app_colors.dart';
 import '../../data/portfolio_data.dart';
 import '../widgets/animated_entrance.dart';
-import '../widgets/hover_scale_button.dart';
-import '../widgets/section_title.dart';
+import '../widgets/icon_badge.dart';
 import '../widgets/section_wrapper.dart';
 
 class AboutSection extends StatelessWidget {
@@ -13,149 +10,100 @@ class AboutSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = MediaQuery.of(context).size.width < 768;
+    final desktop = Breakpoints.isDesktop(context);
+
+    const bio = AnimatedEntrance(child: _Bio());
+    const focus = AnimatedEntrance(
+      delay: Duration(milliseconds: 120),
+      child: _FocusAreas(),
+    );
 
     return SectionWrapper(
-      child: Column(
-        children: [
-          const SectionTitle(number: '01.', title: 'About Me'),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              if (isMobile) {
-                return Column(
-                  children: [
-                    _buildAvatar(),
-                    const SizedBox(height: 32),
-                    _buildBio(),
-                  ],
-                );
-              }
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildAvatar(),
-                  const SizedBox(width: 48),
-                  Expanded(child: _buildBio()),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ── Avatar placeholder with neon border ────────────────
-  Widget _buildAvatar() {
-    return AnimatedEntrance(
-      child: Container(
-        width: 200,
-        height: 200,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          gradient: AppColors.neonGradient,
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.cyberpunkPink.withAlpha(80),
-              blurRadius: 30,
-              spreadRadius: 2,
-            ),
-            BoxShadow(
-              color: AppColors.electricBlue.withAlpha(60),
-              blurRadius: 30,
-              spreadRadius: 2,
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child: Image.asset(
-            'assets/images/profile.jpeg',
-            width: 194,
-            height: 194,
-            fit: BoxFit.cover,
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ── Bio text + skill chips (driven by PortfolioData) ───
-  Widget _buildBio() {
-    return AnimatedEntrance(
-      delay: const Duration(milliseconds: 200),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          RichText(
-            text: TextSpan(
-              style: GoogleFonts.poppins(
-                fontSize: 16,
-                color: AppColors.grey,
-                height: 1.8,
-              ),
+      eyebrow: 'About',
+      title: PortfolioData.aboutTitle,
+      child: desktop
+          ? const Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TextSpan(text: PortfolioData.bioLeading),
-                TextSpan(
-                  text: PortfolioData.bioHighlight1,
-                  style: GoogleFonts.poppins(
-                    color: AppColors.electricBlue,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                TextSpan(text: PortfolioData.bioMid),
-                TextSpan(
-                  text: PortfolioData.bioHighlight2,
-                  style: GoogleFonts.poppins(
-                    color: AppColors.cyberpunkPink,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                TextSpan(text: PortfolioData.bioTrailing),
+                Expanded(flex: 6, child: bio),
+                SizedBox(width: 64),
+                Expanded(flex: 5, child: focus),
               ],
+            )
+          : const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [bio, SizedBox(height: 40), focus],
             ),
-          ),
-          const SizedBox(height: 28),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: PortfolioData.skillChips
-                .map((chip) => _SkillChip(label: chip.label, color: chip.color))
-                .toList(),
-          ),
-        ],
-      ),
     );
   }
 }
 
-// ── Private: Skill Chip ──────────────────────────────────
-class _SkillChip extends StatelessWidget {
-  final String label;
-  final Color color;
-
-  const _SkillChip({required this.label, required this.color});
+class _Bio extends StatelessWidget {
+  const _Bio();
 
   @override
   Widget build(BuildContext context) {
-    return HoverScaleButton(
-      hoverScale: 1.1,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: color.withAlpha(100)),
-          color: color.withAlpha(20),
-        ),
-        child: Text(
-          label,
-          style: GoogleFonts.firaCode(
-            color: color,
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
+    final theme = Theme.of(context);
+    final style = theme.textTheme.bodyLarge?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (i, paragraph) in PortfolioData.aboutParagraphs.indexed) ...[
+          if (i > 0) const SizedBox(height: 20),
+          Text(paragraph, style: style),
+        ],
+      ],
+    );
+  }
+}
+
+class _FocusAreas extends StatelessWidget {
+  const _FocusAreas();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Column(
+      children: [
+        for (final (i, area) in PortfolioData.focusAreas.indexed) ...[
+          if (i > 0) const SizedBox(height: 16),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: colors.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: colors.outlineVariant),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                IconBadge(icon: area.icon),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(area.title, style: theme.textTheme.titleMedium),
+                      const SizedBox(height: 6),
+                      Text(
+                        area.description,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
+        ],
+      ],
     );
   }
 }

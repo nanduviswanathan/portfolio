@@ -1,21 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-import '../../core/services/resume_generator.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/utils/url_helper.dart';
 import '../../data/portfolio_data.dart';
 import '../sections/about_section.dart';
 import '../sections/contact_section.dart';
+import '../sections/experience_section.dart';
 import '../sections/hero_section.dart';
 import '../sections/projects_section.dart';
-import '../sections/tech_stack_section.dart';
-import '../widgets/hover_scale_button.dart';
-import '../widgets/particle_background.dart';
+import '../sections/skills_section.dart';
+import '../widgets/section_wrapper.dart';
 
 /// The single-page portfolio scaffold.
-/// Owns the scroll controller, navigation keys, and app bar.
+/// Owns the scroll controller, navigation keys, header and footer.
 class PortfolioHome extends StatefulWidget {
-  const PortfolioHome({super.key});
+  /// Switches between light and dark; receives the current brightness.
+  final ValueChanged<Brightness> onToggleTheme;
+
+  const PortfolioHome({super.key, required this.onToggleTheme});
 
   @override
   State<PortfolioHome> createState() => _PortfolioHomeState();
@@ -24,23 +25,37 @@ class PortfolioHome extends StatefulWidget {
 class _PortfolioHomeState extends State<PortfolioHome> {
   final ScrollController _scrollController = ScrollController();
 
-  // Section keys for scroll-to navigation
-  final GlobalKey _heroKey = GlobalKey();
   final GlobalKey _aboutKey = GlobalKey();
-  final GlobalKey _techKey = GlobalKey();
+  final GlobalKey _experienceKey = GlobalKey();
   final GlobalKey _projectsKey = GlobalKey();
+  final GlobalKey _skillsKey = GlobalKey();
   final GlobalKey _contactKey = GlobalKey();
+
+  late final List<({String label, GlobalKey key})> _navItems = [
+    (label: 'About', key: _aboutKey),
+    (label: 'Experience', key: _experienceKey),
+    (label: 'Projects', key: _projectsKey),
+    (label: 'Skills', key: _skillsKey),
+    (label: 'Contact', key: _contactKey),
+  ];
 
   void _scrollTo(GlobalKey key) {
     final ctx = key.currentContext;
-    if (ctx != null) {
-      Scrollable.ensureVisible(
-        ctx,
-        duration: const Duration(milliseconds: 800),
-        curve: Curves.easeInOutCubic,
-      );
-    }
+    if (ctx == null) return;
+    Scrollable.ensureVisible(
+      ctx,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 600),
+      curve: Curves.easeInOutCubic,
+    );
   }
+
+  void _scrollToTop() => _scrollController.animateTo(
+    0,
+    duration: const Duration(milliseconds: 600),
+    curve: Curves.easeInOutCubic,
+  );
 
   @override
   void dispose() {
@@ -48,123 +63,31 @@ class _PortfolioHomeState extends State<PortfolioHome> {
     super.dispose();
   }
 
-  // ─────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
-    final isMobile = MediaQuery.of(context).size.width < 768;
-
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: _buildAppBar(isMobile),
-      body: Stack(
-        children: [
-          const ParticleBackground(),
-          SingleChildScrollView(
-            controller: _scrollController,
-            physics: const BouncingScrollPhysics(),
-            child: Column(
-              children: [
-                HeroSection(
-                  key: _heroKey,
-                  onViewProjects: () => _scrollTo(_projectsKey),
-                ),
-                AboutSection(key: _aboutKey),
-                TechStackSection(key: _techKey),
-                ProjectsSection(key: _projectsKey),
-                ContactSection(key: _contactKey),
-                const SizedBox(height: 40),
-                _Footer(),
-              ],
+      appBar: _Header(
+        navItems: _navItems,
+        onNavigate: _scrollTo,
+        onHome: _scrollToTop,
+        onToggleTheme: () => widget.onToggleTheme(Theme.of(context).brightness),
+      ),
+      body: SingleChildScrollView(
+        controller: _scrollController,
+        child: Column(
+          children: [
+            // Each section paints into its own layer, so an animation in
+            // one section doesn't repaint the rest of the page.
+            RepaintBoundary(
+              child: HeroSection(onViewProjects: () => _scrollTo(_projectsKey)),
             ),
-          ),
-        ],
-      ),
-      floatingActionButton: _buildFab(),
-    );
-  }
-
-  // ── App bar ────────────────────────────────────────────
-  PreferredSizeWidget _buildAppBar(bool isMobile) {
-    return AppBar(
-      backgroundColor: AppColors.background.withAlpha(200),
-      elevation: 0,
-      centerTitle: false,
-      title: ShaderMask(
-        shaderCallback: (bounds) => AppColors.neonGradient.createShader(bounds),
-        child: Text(
-          '<NV/>',
-          style: GoogleFonts.firaCode(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
-      ),
-      actions: isMobile ? _mobileMenu() : _desktopNav(),
-    );
-  }
-
-  List<Widget> _mobileMenu() {
-    return [
-      PopupMenuButton<String>(
-        icon: const Icon(Icons.menu, color: AppColors.electricBlue),
-        color: AppColors.surface,
-        onSelected: (value) {
-          if (value == 'resume') {
-            ResumeGenerator.downloadResume();
-            return;
-          }
-          final map = {
-            'home': _heroKey,
-            'about': _aboutKey,
-            'tech': _techKey,
-            'projects': _projectsKey,
-            'contact': _contactKey,
-          };
-          final key = map[value];
-          if (key != null) _scrollTo(key);
-        },
-        itemBuilder: (_) => const [
-          PopupMenuItem(value: 'home', child: Text('Home')),
-          PopupMenuItem(value: 'about', child: Text('About')),
-          PopupMenuItem(value: 'tech', child: Text('Tech Stack')),
-          PopupMenuItem(value: 'projects', child: Text('Projects')),
-          PopupMenuItem(value: 'contact', child: Text('Contact')),
-          PopupMenuItem(value: 'resume', child: Text('Download Resume')),
-        ],
-      ),
-    ];
-  }
-
-  List<Widget> _desktopNav() {
-    return [
-      _NavButton(label: 'Home', onTap: () => _scrollTo(_heroKey)),
-      _NavButton(label: 'About', onTap: () => _scrollTo(_aboutKey)),
-      _NavButton(label: 'Tech', onTap: () => _scrollTo(_techKey)),
-      _NavButton(label: 'Projects', onTap: () => _scrollTo(_projectsKey)),
-      _NavButton(label: 'Contact', onTap: () => _scrollTo(_contactKey)),
-      _NavButton(
-        label: 'Resume',
-        onTap: () => ResumeGenerator.downloadResume(),
-        highlight: true,
-      ),
-      const SizedBox(width: 16),
-    ];
-  }
-
-  // ── FAB ────────────────────────────────────────────────
-  Widget _buildFab() {
-    return HoverScaleButton(
-      child: FloatingActionButton.extended(
-        onPressed: () => _scrollTo(_contactKey),
-        backgroundColor: AppColors.cyberpunkPink,
-        icon: const Icon(Icons.rocket_launch, color: Colors.white),
-        label: Text(
-          "Let's Talk",
-          style: GoogleFonts.poppins(
-            color: Colors.white,
-            fontWeight: FontWeight.w600,
-          ),
+            RepaintBoundary(child: AboutSection(key: _aboutKey)),
+            RepaintBoundary(child: ExperienceSection(key: _experienceKey)),
+            RepaintBoundary(child: ProjectsSection(key: _projectsKey)),
+            RepaintBoundary(child: SkillsSection(key: _skillsKey)),
+            RepaintBoundary(child: ContactSection(key: _contactKey)),
+            const _Footer(),
+          ],
         ),
       ),
     );
@@ -172,101 +95,128 @@ class _PortfolioHomeState extends State<PortfolioHome> {
 }
 
 // ─────────────────────────────────────────────────────────
-// NAV BUTTON (desktop only, private to this file)
+// HEADER
 // ─────────────────────────────────────────────────────────
-class _NavButton extends StatefulWidget {
-  final String label;
-  final VoidCallback onTap;
-  final bool highlight;
+class _Header extends StatelessWidget implements PreferredSizeWidget {
+  final List<({String label, GlobalKey key})> navItems;
+  final ValueChanged<GlobalKey> onNavigate;
+  final VoidCallback onHome;
+  final VoidCallback onToggleTheme;
 
-  const _NavButton({
-    required this.label,
-    required this.onTap,
-    this.highlight = false,
+  const _Header({
+    required this.navItems,
+    required this.onNavigate,
+    required this.onHome,
+    required this.onToggleTheme,
   });
 
-  @override
-  State<_NavButton> createState() => _NavButtonState();
-}
+  /// Below this width the nav links don't fit, so they move into a menu.
+  static const double _fullNavMinWidth = 960;
 
-class _NavButtonState extends State<_NavButton> {
-  bool _hovered = false;
+  @override
+  Size get preferredSize => const Size.fromHeight(68);
 
   @override
   Widget build(BuildContext context) {
-    // Highlighted style (Resume button)
-    if (widget.highlight) {
-      return MouseRegion(
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(
-                color: _hovered
-                    ? AppColors.cyberpunkPink
-                    : AppColors.electricBlue,
-              ),
-              color: _hovered
-                  ? AppColors.cyberpunkPink.withAlpha(30)
-                  : Colors.transparent,
+    final useMenu = MediaQuery.sizeOf(context).width < _fullNavMinWidth;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final themeToggle = IconButton(
+      tooltip: isDark ? 'Switch to light theme' : 'Switch to dark theme',
+      onPressed: onToggleTheme,
+      icon: Icon(
+        isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+        size: 20,
+      ),
+    );
+
+    return AppBar(
+      toolbarHeight: 68,
+      automaticallyImplyLeading: false,
+      titleSpacing: 0,
+      title: ContentContainer(
+        child: Row(
+          children: [
+            _Wordmark(
+              onTap: onHome,
+              compact: MediaQuery.sizeOf(context).width < 360,
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.download,
-                  size: 14,
-                  color: _hovered
-                      ? AppColors.cyberpunkPink
-                      : AppColors.electricBlue,
+            const Spacer(),
+            if (useMenu) ...[
+              themeToggle,
+              _MobileMenu(navItems: navItems, onNavigate: onNavigate),
+            ] else ...[
+              for (final item in navItems)
+                TextButton(
+                  onPressed: () => onNavigate(item.key),
+                  child: Text(item.label),
                 ),
-                const SizedBox(width: 6),
-                Text(
-                  widget.label,
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: _hovered
-                        ? AppColors.cyberpunkPink
-                        : AppColors.electricBlue,
+              const SizedBox(width: 8),
+              themeToggle,
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
+                onPressed: openResume,
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  minimumSize: const Size(0, 40),
+                ),
+                icon: const Icon(Icons.description_outlined, size: 18),
+                label: const Text('Resume'),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "NV" monogram plus name (monogram only when [compact]); scrolls back to
+/// the top.
+class _Wordmark extends StatelessWidget {
+  final VoidCallback onTap;
+  final bool compact;
+
+  const _Wordmark({required this.onTap, required this.compact});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Semantics(
+      button: true,
+      label: '${PortfolioData.name}, back to top',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: colors.primary,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  PortfolioData.initials,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: colors.onPrimary,
+                    fontSize: 13,
                   ),
                 ),
+              ),
+              if (!compact) ...[
+                const SizedBox(width: 12),
+                Text(PortfolioData.name, style: theme.textTheme.titleSmall),
               ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    // Default nav button
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Text(
-            widget.label,
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: _hovered ? AppColors.electricBlue : AppColors.white,
-              shadows: _hovered
-                  ? [
-                      Shadow(
-                        color: AppColors.electricBlue.withAlpha(150),
-                        blurRadius: 12,
-                      ),
-                    ]
-                  : null,
-            ),
+            ],
           ),
         ),
       ),
@@ -274,21 +224,77 @@ class _NavButtonState extends State<_NavButton> {
   }
 }
 
-// ─────────────────────────────────────────────────────────
-// FOOTER (private to this file)
-// ─────────────────────────────────────────────────────────
-class _Footer extends StatelessWidget {
+class _MobileMenu extends StatelessWidget {
+  final List<({String label, GlobalKey key})> navItems;
+  final ValueChanged<GlobalKey> onNavigate;
+
+  const _MobileMenu({required this.navItems, required this.onNavigate});
+
   @override
   Widget build(BuildContext context) {
+    return PopupMenuButton<int>(
+      tooltip: 'Menu',
+      icon: const Icon(Icons.menu_rounded),
+      position: PopupMenuPosition.under,
+      onSelected: (index) {
+        if (index == navItems.length) {
+          openResume();
+        } else {
+          onNavigate(navItems[index].key);
+        }
+      },
+      itemBuilder: (_) => [
+        for (final (i, item) in navItems.indexed)
+          PopupMenuItem(value: i, child: Text(item.label)),
+        const PopupMenuDivider(),
+        PopupMenuItem(
+          value: navItems.length,
+          child: const Row(
+            children: [
+              Icon(Icons.description_outlined, size: 18),
+              SizedBox(width: 10),
+              Text('View resume'),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────
+// FOOTER
+// ─────────────────────────────────────────────────────────
+class _Footer extends StatelessWidget {
+  const _Footer();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final style = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 24),
-      color: AppColors.surface.withAlpha(120),
-      child: Center(
-        child: Text(
-          PortfolioData.footerText,
-          style: GoogleFonts.poppins(color: AppColors.grey, fontSize: 13),
-          textAlign: TextAlign.center,
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(color: theme.colorScheme.outlineVariant),
+        ),
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 32),
+      child: ContentContainer(
+        child: SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            runSpacing: 8,
+            spacing: 24,
+            children: [
+              Text(PortfolioData.footerText, style: style),
+              Text('Built with Flutter', style: style),
+            ],
+          ),
         ),
       ),
     );
